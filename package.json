@@ -1,0 +1,17 @@
+{
+  "name": "magenta-moments",
+  "version": "1.0.0",
+  "description": "A workplace memory album for T-Mobile — candid moments, shared through time-windowed forums.",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "seed": "node scripts/seed.js"
+  },
+  "dependencies": {
+    "@azure/msal-node": "^5.3.0",
+    "express": "^4.19.2",
+    "express-session": "^1.19.0"
+  }
+}
