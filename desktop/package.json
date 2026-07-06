@@ -1,0 +1,15 @@
+{
+  "name": "magenta-moments-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Magenta Moments — an always-on-top desktop widget that fires the random \"moment\" nudge, shows which forums are open right now, and jumps you straight into capture.",
+  "main": "main.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "electron .",
+    "start:url": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^31.0.0"
+  }
+}

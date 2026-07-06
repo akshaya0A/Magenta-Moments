@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self';" />
+  <title>Magenta Moments</title>
+  <style>
+    /* T-Mobile brand tokens (mirrors server/config.js + public/css/styles.css) */
+    :root {
+      --magenta: #E20074;
+      --magenta-dark: #A4006A;
+      --ink: #1A1A1A;
+      --cloud: #F6F4F7;
+      --white: #FFFFFF;
+      --open: #00A37A;
+      --closed: #9AA0A6;
+      --muted: #6B6470;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      font-family: -apple-system, "Segoe UI", "TeleGrotesk Next", system-ui, sans-serif;
+      background: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .card {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--white);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 12px 40px rgba(26, 0, 20, 0.28);
+      border: 1px solid rgba(0,0,0,0.06);
+    }
+
+    /* Header — the draggable handle for the frameless window */
+    header {
+      -webkit-app-region: drag;
+      background: var(--magenta);
+      color: var(--white);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    header .brand { font-weight: 800; letter-spacing: .2px; font-size: 14px; flex: 1; }
+    header .dot { font-size: 16px; }
+    header button {
+      -webkit-app-region: no-drag;
+      background: rgba(255,255,255,0.18);
+      border: none; color: var(--white);
+      width: 22px; height: 22px; border-radius: 6px;
+      cursor: pointer; font-size: 13px; line-height: 1;
+    }
+    header button:hover { background: rgba(255,255,255,0.32); }
+
+    main { padding: 14px; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+
+    /* Identity */
+    .who { display: flex; align-items: center; gap: 10px; }
+    .avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--cloud); color: var(--magenta);
+      display: grid; place-items: center; font-weight: 800; font-size: 12px;
+      border: 2px solid var(--magenta);
+    }
+    .who .name { font-weight: 700; font-size: 13px; color: var(--ink); }
+    .who .team { font-size: 11px; color: var(--muted); }
+
+    /* The moment status block */
+    .status {
+      border-radius: 14px; padding: 16px 14px; text-align: center;
+      background: var(--cloud);
+    }
+    .status.active { background: linear-gradient(135deg, var(--magenta), var(--magenta-dark)); color: var(--white); }
+    .status .big { font-size: 17px; font-weight: 800; margin: 0 0 4px; }
+    .status .sub { font-size: 12px; opacity: .9; margin: 0; }
+    .status.active .sub { opacity: .92; }
+    .countdown { font-variant-numeric: tabular-nums; font-weight: 800; }
+
+    /* Open forums */
+    .forums-label { font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); font-weight: 700; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; min-height: 20px; }
+    .chip {
+      font-size: 11px; font-weight: 700; color: var(--white);
+      padding: 4px 9px; border-radius: 999px; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--open); box-shadow: 0 0 0 2px rgba(255,255,255,.5) inset; }
+    .empty { font-size: 12px; color: var(--muted); }
+
+    /* Buttons */
+    .actions { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+    button.btn {
+      -webkit-app-region: no-drag;
+      border: none; border-radius: 10px; padding: 10px 12px;
+      font-weight: 800; font-size: 13px; cursor: pointer;
+    }
+    .btn.primary { background: var(--magenta); color: var(--white); }
+    .btn.primary:hover { background: var(--magenta-dark); }
+    .btn.ghost { background: var(--white); color: var(--magenta); border: 1.5px solid var(--magenta); }
+    .btn.ghost:hover { background: #fff0f7; }
+    .btn.subtle { background: var(--cloud); color: var(--ink); }
+    .btn.subtle:hover { background: #eceaef; }
+    .row { display: flex; gap: 8px; }
+    .row .btn { flex: 1; }
+
+    /* Connection banner */
+    .banner {
+      font-size: 11px; text-align: center; padding: 6px;
+      color: var(--muted); background: #fff8fb; border-top: 1px solid rgba(0,0,0,.05);
+    }
+    .banner.bad { color: #B00020; background: #fff5f5; }
+
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <header>
+      <span class="dot">🧡</span>
+      <span class="brand">Magenta Moments</span>
+      <button id="refreshBtn" title="Refresh">⟳</button>
+      <button id="hideBtn" title="Hide">✕</button>
+    </header>
+
+    <main>
+      <!-- Signed-in identity -->
+      <div class="who" id="who" hidden>
+        <div class="avatar" id="avatar">–</div>
+        <div>
+          <div class="name" id="userName">—</div>
+          <div class="team" id="userTeam">—</div>
+        </div>
+      </div>
+
+      <!-- Moment status -->
+      <div class="status" id="status">
+        <p class="big" id="statusBig">Connecting…</p>
+        <p class="sub" id="statusSub">Looking for your Magenta Moments server</p>
+      </div>
+
+      <!-- Open forums (only when signed in) -->
+      <div id="forumsBlock" hidden>
+        <div class="forums-label">Open right now</div>
+        <div class="chips" id="chips"></div>
+      </div>
+
+      <!-- Actions -->
+      <div class="actions">
+        <!-- Signed out -->
+        <button class="btn primary" id="signInBtn" hidden>Sign in to T-Mobile</button>
+
+        <!-- Signed in -->
+        <button class="btn primary" id="captureBtn" hidden>Capture now</button>
+        <div class="row" id="secondaryRow" hidden>
+          <button class="btn ghost" id="triggerBtn">Trigger</button>
+          <button class="btn subtle" id="openBtn">Open app</button>
+        </div>
+      </div>
+    </main>
+
+    <div class="banner" id="banner" hidden></div>
+  </div>
+
+  <script src="widget.js"></script>
+</body>
+</html>
